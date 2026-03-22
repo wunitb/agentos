@@ -1,4 +1,5 @@
-import { getContext } from "iii-sdk";
+let getContext: (() => any) | undefined;
+try { getContext = (await import("iii-sdk") as any).getContext; } catch {}
 
 type LogFn = (message: string, context?: Record<string, unknown>) => void;
 
@@ -7,7 +8,7 @@ export function createLogger(module: string): Record<"info" | "warn" | "error" |
     const data = context ? { module, ...context } : { module };
 
     try {
-      const logger = getContext().logger;
+      const logger = getContext?.()?.logger;
       if (logger) {
         (logger as any)[level]?.(message, data) ?? logger.info(message, data);
         return;

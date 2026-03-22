@@ -1,4 +1,5 @@
-import { getContext } from "iii-sdk";
+let getContext: (() => any) | undefined;
+try { getContext = (await import("iii-sdk") as any).getContext; } catch {}
 
 type MetricType = "counter" | "histogram" | "gauge";
 
@@ -6,7 +7,7 @@ const instrumentCache = new Map<string, any>();
 
 function getMeter() {
   try {
-    return getContext().meter;
+    return getContext?.()?.meter;
   } catch {
     return null;
   }
